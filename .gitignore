@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Frontend build outputs
+dist/
+.vite/
+
+# Rust / Tauri build artifacts
+src-tauri/target/
+src-tauri/gen/
+
+# Environment & logs
+.env
+.env.*
+*.log
+
+# Local runtime state & TLS keys
+cert.pem
+key.pem
+chat_history.json
+settings.json
+paired_devices.json
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
