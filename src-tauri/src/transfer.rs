@@ -17,6 +17,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tauri::ipc::Channel;
+use tauri::Manager;
 use tauri_plugin_notification::NotificationExt;
 use tokio::io::{AsyncWriteExt, BufWriter};
 use tokio::sync::{oneshot, watch};
@@ -84,6 +85,24 @@ pub async fn start_https_server(state: Arc<AppState>) -> Result<(), String> {
     Ok(())
 }
 
+fn format_bytes_human(bytes: u64) -> String {
+    if bytes == 0 {
+        return "0 B".to_string();
+    }
+    const UNITS: [&str; 5] = ["B", "KB", "MB", "GB", "TB"];
+    let mut val = bytes as f64;
+    let mut idx = 0;
+    while val >= 1024.0 && idx < UNITS.len() - 1 {
+        val /= 1024.0;
+        idx += 1;
+    }
+    if idx == 0 {
+        format!("{bytes} B")
+    } else {
+        format!("{val:.1} {}", UNITS[idx])
+    }
+}
+
 pub async fn handle_transfer_request(
     State(state): State<Arc<AppState>>,
     Json(payload): Json<TransferRequestPayload>,
@@ -93,7 +112,16 @@ pub async fn handle_transfer_request(
         .read()
         .await
         .contains_key(&payload.sender_id);
-    let auto_accept = state.settings.read().await.auto_accept_paired;
+
+    let sender_display = {
+        let settings = state.settings.read().await;
+        settings
+            .peer_aliases
+            .get(&payload.sender_id)
+            .filter(|a| !a.trim().is_empty())
+            .cloned()
+            .unwrap_or_else(|| payload.sender_name.clone())
+    };
 
     let prompt = IncomingTransferPrompt {
         transfer_id: payload.transfer_id.clone(),
@@ -103,18 +131,6 @@ pub async fn handle_transfer_request(
         file_size: payload.file_size,
         paired: is_paired,
     };
-
-    if is_paired && auto_accept {
-        state
-            .approved_incoming
-            .lock()
-            .await
-            .insert(payload.transfer_id.clone(), prompt);
-        return Ok(Json(TransferRequestResponse {
-            accepted: true,
-            reason: None,
-        }));
-    }
 
     let (tx, rx) = oneshot::channel::<bool>();
     {
@@ -129,6 +145,30 @@ pub async fn handle_transfer_request(
     }
 
     state.emit_event("incoming-transfer-request", prompt.clone()).await;
+
+    if let Some(app) = state.app_handle.read().await.as_ref() {
+        if let Some(win) = app.get_webview_window("main") {
+            let visible = win.is_visible().unwrap_or(true);
+            let minimized = win.is_minimized().unwrap_or(false);
+            let focused = win.is_focused().unwrap_or(true);
+            if !visible || minimized || !focused {
+                let _ = app
+                    .notification()
+                    .builder()
+                    .title("Incoming File Request")
+                    .body(format!(
+                        "{} wants to send {} ({})",
+                        sender_display,
+                        payload.file_name,
+                        format_bytes_human(payload.file_size)
+                    ))
+                    .show();
+                let _ = win.show();
+                let _ = win.unminimize();
+                let _ = win.set_focus();
+            }
+        }
+    }
 
     let decision = tokio::time::timeout(Duration::from_secs(60), rx).await;
     // Clean up if timed out
@@ -151,11 +191,11 @@ pub async fn handle_transfer_request(
         }
         Ok(Ok(false)) => Ok(Json(TransferRequestResponse {
             accepted: false,
-            reason: Some("Rejected by user".to_string()),
+            reason: Some("Transfer declined by receiver".to_string()),
         })),
         _ => Ok(Json(TransferRequestResponse {
             accepted: false,
-            reason: Some("Request timed out".to_string()),
+            reason: Some("Transfer request timed out".to_string()),
         })),
     }
 }
@@ -564,19 +604,19 @@ pub async fn send_files(
             .send()
             .await;
 
-        let accepted = match req_resp {
+        let (accepted, reject_reason) = match req_resp {
             Ok(resp) if resp.status().is_success() => {
                 match resp.json::<TransferRequestResponse>().await {
-                    Ok(r) => r.accepted,
+                    Ok(r) => (r.accepted, r.reason),
                     Err(e) => {
                         warn!("Invalid transfer request response: {e}");
-                        false
+                        (false, Some("Invalid response from receiver".to_string()))
                     }
                 }
             }
             Ok(resp) => {
                 warn!("Peer returned {} for transfer request", resp.status());
-                false
+                (false, Some(format!("Peer returned {}", resp.status())))
             }
             Err(e) => {
                 finish_transfer(
@@ -604,13 +644,14 @@ pub async fn send_files(
         };
 
         if !accepted {
+            let reason = reject_reason.unwrap_or_else(|| "Transfer declined by receiver".to_string());
             finish_transfer(
                 &state,
                 &transfer_id,
                 0,
                 0,
                 TransferStatus::Rejected,
-                Some("Rejected by receiver".to_string()),
+                Some(reason.clone()),
             )
             .await;
             let _ = on_progress.send(TransferProgressEvent {
@@ -622,7 +663,7 @@ pub async fn send_files(
                 percentage: 0.0,
                 status: TransferStatus::Rejected,
                 direction: TransferDirection::Send,
-                error: Some("Rejected by receiver".to_string()),
+                error: Some(reason),
             });
             continue;
         }

@@ -35,7 +35,7 @@ impl AppSettings {
             device_id,
             device_name: host,
             download_dir,
-            auto_accept_paired: true,
+            auto_accept_paired: false,
             clipboard_sync_enabled: false,
             port: 53317,
             peer_aliases: HashMap::new(),

@@ -25,30 +25,40 @@ export function IncomingTransferModal({
     <div className="fixed inset-0 z-50 bg-[#0F172A]/50 dark:bg-[#161920]/75 flex items-center justify-center p-4">
       <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] dark:border-[#2B303C] bg-[#FFFFFF] dark:bg-[#1F242D] p-6 space-y-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#F1F5F9] dark:bg-[#2B303C] flex items-center justify-center text-[#47668A] dark:text-[#5E81AC]">
+          <div className="w-10 h-10 rounded-xl bg-[#F1F5F9] dark:bg-[#2B303C] flex items-center justify-center text-[#47668A] dark:text-[#5E81AC] shrink-0">
             <Download className="w-5 h-5" />
           </div>
-          <div>
+          <div className="min-w-0">
             <h3 className="text-base font-bold text-[#0F172A] dark:text-[#ECEFF4]">
-              Incoming File Transfer
+              Incoming File Request
             </h3>
-            <p className="text-xs text-[#475569] dark:text-[#D8DEE9]/80">
-              From <span className="font-semibold">{displayName}</span>
-              {isAliased && (
-                <span className="opacity-75"> ({prompt.sender_name})</span>
-              )}
+            <p className="text-xs text-[#475569] dark:text-[#D8DEE9] truncate">
+              From <span className="font-semibold text-[#0F172A] dark:text-[#ECEFF4]">{displayName}</span>
               {prompt.paired && " · Paired"}
             </p>
+            {isAliased && (
+              <p className="text-[11px] text-[#475569]/80 dark:text-[#D8DEE9]/65 truncate">
+                Device: {prompt.sender_name}
+              </p>
+            )}
           </div>
         </div>
 
-        <div className="p-3.5 rounded-xl bg-[#F1F5F9] dark:bg-[#161920] border border-[#E2E8F0] dark:border-[#2B303C]">
-          <p className="text-sm font-semibold text-[#0F172A] dark:text-[#ECEFF4] break-all">
-            {prompt.file_name}
-          </p>
-          <p className="text-xs text-[#475569] dark:text-[#D8DEE9]/80 mt-0.5">
-            Size: {formatBytes(prompt.file_size)}
-          </p>
+        <div className="p-3.5 rounded-xl bg-[#F1F5F9] dark:bg-[#161920] border border-[#E2E8F0] dark:border-[#2B303C] space-y-1.5">
+          <div>
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#475569] dark:text-[#D8DEE9]/65">
+              File Name
+            </span>
+            <p className="text-sm font-semibold text-[#0F172A] dark:text-[#ECEFF4] break-all">
+              {prompt.file_name}
+            </p>
+          </div>
+          <div className="flex items-center justify-between pt-1 border-t border-[#E2E8F0] dark:border-[#2B303C] text-xs">
+            <span className="text-[#475569] dark:text-[#D8DEE9]/75">File Size</span>
+            <span className="font-mono font-semibold text-[#0F172A] dark:text-[#ECEFF4]">
+              {formatBytes(prompt.file_size)}
+            </span>
+          </div>
         </div>
 
         <div className="flex items-center justify-end gap-2 pt-1">

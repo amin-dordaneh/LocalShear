@@ -1,11 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Channel, invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import {
-  isPermissionGranted,
-  requestPermission,
-  sendNotification,
-} from "@tauri-apps/plugin-notification";
 import { ChatTarget, ChatView } from "./components/ChatView";
 import { ClipboardView } from "./components/ClipboardView";
 import { DevicesView } from "./components/DevicesView";
@@ -91,21 +86,6 @@ export default function App() {
     document.documentElement.classList.toggle("dark", darkMode);
   }, [darkMode]);
 
-  const notifyUser = useCallback(async (title: string, body: string) => {
-    try {
-      let granted = await isPermissionGranted();
-      if (!granted) {
-        const perm = await requestPermission();
-        granted = perm === "granted";
-      }
-      if (granted) {
-        sendNotification({ title, body });
-      }
-    } catch {
-      // ignore notification errors
-    }
-  }, []);
-
   useEffect(() => {
     Promise.all([
       invoke<AppSettings>("get_settings"),
@@ -164,10 +144,6 @@ export default function App() {
             if (activeTabRef.current !== "transfers") {
               setUnreadTransfers((c) => c + 1);
             }
-            notifyUser(
-              "Incoming File Transfer",
-              `${e.payload.sender_name} wants to send ${e.payload.file_name}`
-            );
           }
         ),
         await listen<TransferProgressEvent>("transfer-completed", (e) => {
@@ -234,7 +210,7 @@ export default function App() {
     return () => {
       unlisteners.forEach((fn) => fn());
     };
-  }, [notifyUser]);
+  }, []);
 
   const loadPrivateHistory = useCallback(async (peerId: string) => {
     try {

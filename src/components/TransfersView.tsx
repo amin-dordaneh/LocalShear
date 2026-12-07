@@ -152,7 +152,7 @@ export function TransfersView({
                   <div className="flex justify-between mt-1.5 text-[11px] text-[#475569] dark:text-[#D8DEE9]/75">
                     <span>
                       {t.status === "pending_accept"
-                        ? "Waiting for peer..."
+                        ? "Waiting for receiver approval..."
                         : "Streaming over TLS"}
                     </span>
                     <span className="font-mono">{pct.toFixed(1)}%</span>
@@ -193,6 +193,11 @@ export function TransfersView({
                       {getDisplayName(t.peer_id, t.peer_name, aliases).displayName}{" "}
                       · {formatBytes(t.file_size)} · {formatTime(t.timestamp)}
                     </p>
+                    {t.error && (
+                      <p className="text-[11px] text-rose-600 dark:text-rose-400 truncate mt-0.5">
+                        {t.error}
+                      </p>
+                    )}
                   </div>
                 </div>
 
