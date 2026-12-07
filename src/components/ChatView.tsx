@@ -45,7 +45,6 @@ export function ChatView({
   const [sending, setSending] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
-  // Merge online peers, paired devices, and any peer with existing chat history
   const peerMap = new Map<string, ConversationPeer>();
   for (const p of peers) {
     peerMap.set(p.device_id, {
@@ -117,12 +116,12 @@ export function ChatView({
     : null;
 
   return (
-    <div className="h-[calc(100vh-4rem)] flex rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 overflow-hidden shadow-sm">
+    <div className="h-[calc(100vh-4rem)] flex rounded-2xl border border-[#E2E8F0] dark:border-[#2B303C] bg-[#FFFFFF] dark:bg-[#1F242D] overflow-hidden transition-colors duration-200">
       {/* Left Pane: Conversations */}
-      <div className="w-72 shrink-0 border-r border-slate-200 dark:border-slate-800 flex flex-col bg-slate-50/70 dark:bg-slate-900/90">
-        <div className="p-4 border-b border-slate-200 dark:border-slate-800">
-          <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <MessageSquare className="w-4 h-4 text-indigo-500" />
+      <div className="w-72 shrink-0 border-r border-[#E2E8F0] dark:border-[#2B303C] flex flex-col bg-[#E6ECF2]/60 dark:bg-[#1A1D24]">
+        <div className="p-4 border-b border-[#E2E8F0] dark:border-[#2B303C]">
+          <h2 className="text-base font-bold text-[#0F172A] dark:text-[#ECEFF4] flex items-center gap-2">
+            <MessageSquare className="w-4 h-4 text-[#47668A] dark:text-[#5E81AC]" />
             Messages
           </h2>
         </div>
@@ -133,16 +132,16 @@ export function ChatView({
             onClick={() => onSelectTarget("public")}
             className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left transition-colors cursor-pointer ${
               isPublic
-                ? "bg-indigo-600 text-white shadow-sm"
-                : "hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200"
+                ? "bg-[#47668A] dark:bg-[#5E81AC] text-[#FFFFFF] dark:text-[#ECEFF4]"
+                : "hover:bg-[#E2E8F0] dark:hover:bg-[#2B303C] text-[#0F172A] dark:text-[#ECEFF4]"
             }`}
           >
             <div className="flex items-center gap-2.5 min-w-0">
               <div
                 className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
                   isPublic
-                    ? "bg-white/20 text-white"
-                    : "bg-indigo-500/15 text-indigo-500"
+                    ? "bg-[#FFFFFF]/20 text-[#FFFFFF]"
+                    : "bg-[#FFFFFF] dark:bg-[#2B303C] text-[#47668A] dark:text-[#5E81AC] border border-[#E2E8F0] dark:border-[#2B303C]"
                 }`}
               >
                 <Globe className="w-4 h-4" />
@@ -152,8 +151,8 @@ export function ChatView({
                 <p
                   className={`text-[11px] flex items-center gap-1 ${
                     isPublic
-                      ? "text-indigo-100"
-                      : "text-slate-500 dark:text-slate-400"
+                      ? "text-[#FFFFFF]/85"
+                      : "text-[#475569] dark:text-[#D8DEE9]/75"
                   }`}
                 >
                   <Users className="w-3 h-3" />
@@ -166,8 +165,8 @@ export function ChatView({
               <span
                 className={`px-2 py-0.5 text-xs font-bold rounded-full shrink-0 ${
                   isPublic
-                    ? "bg-white text-indigo-600"
-                    : "bg-indigo-600 text-white"
+                    ? "bg-[#FFFFFF] text-[#47668A]"
+                    : "bg-[#47668A] dark:bg-[#5E81AC] text-[#FFFFFF]"
                 }`}
               >
                 {unreadCounts["public"]}
@@ -175,12 +174,12 @@ export function ChatView({
             )}
           </button>
 
-          <div className="pt-2 pb-1 px-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          <div className="pt-2 pb-1 px-2 text-[11px] font-semibold uppercase tracking-wider text-[#475569] dark:text-[#D8DEE9]/60">
             Direct Chats
           </div>
 
           {conversationPeers.length === 0 ? (
-            <p className="px-3 py-4 text-xs text-slate-500 dark:text-slate-400 text-center">
+            <p className="px-3 py-4 text-xs text-[#475569] dark:text-[#D8DEE9]/75 text-center">
               No peers discovered yet.
             </p>
           ) : (
@@ -199,29 +198,31 @@ export function ChatView({
                   onClick={() => onSelectTarget(peer.device_id)}
                   className={`group flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl transition-colors cursor-pointer ${
                     selected
-                      ? "bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-200"
-                      : "hover:bg-slate-200/60 dark:hover:bg-slate-800/80 text-slate-800 dark:text-slate-200"
+                      ? "bg-[#FFFFFF] dark:bg-[#2B303C] text-[#0F172A] dark:text-[#ECEFF4] border border-[#E2E8F0] dark:border-[#2B303C]"
+                      : "hover:bg-[#E2E8F0]/70 dark:hover:bg-[#2B303C]/70 text-[#0F172A] dark:text-[#ECEFF4]"
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className="relative shrink-0">
-                      <div className="w-9 h-9 rounded-xl bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-xs font-bold uppercase text-slate-700 dark:text-slate-200">
+                      <div className="w-9 h-9 rounded-xl bg-[#F1F5F9] dark:bg-[#1F242D] border border-[#E2E8F0] dark:border-[#2B303C] flex items-center justify-center text-xs font-bold uppercase text-[#0F172A] dark:text-[#ECEFF4]">
                         {displayName.slice(0, 2)}
                       </div>
                       <span
-                        className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-white dark:border-slate-900 ${
-                          peer.online ? "bg-emerald-500" : "bg-slate-400"
+                        className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-[#FFFFFF] dark:border-[#1A1D24] ${
+                          peer.online
+                            ? "bg-emerald-600 dark:bg-emerald-400"
+                            : "bg-[#475569]/50"
                         }`}
                       />
                     </div>
                     <div className="min-w-0">
                       <p className="text-sm font-medium truncate">{displayName}</p>
                       {isAliased ? (
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                        <p className="text-[11px] text-[#475569] dark:text-[#D8DEE9]/70 truncate">
                           {peer.original_name}
                         </p>
                       ) : (
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                        <p className="text-[11px] text-[#475569] dark:text-[#D8DEE9]/70 truncate">
                           {peer.online ? "Online" : "Offline"}
                         </p>
                       )}
@@ -235,12 +236,12 @@ export function ChatView({
                         onEditAlias(peer.device_id, peer.original_name);
                       }}
                       title="Rename peer"
-                      className="opacity-0 group-hover:opacity-100 p-1 rounded-lg hover:bg-slate-300/60 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 transition-opacity cursor-pointer"
+                      className="opacity-0 group-hover:opacity-100 p-1 rounded-lg hover:bg-[#E2E8F0] dark:hover:bg-[#1F242D] text-[#475569] dark:text-[#D8DEE9] transition-opacity cursor-pointer"
                     >
                       <Pencil className="w-3.5 h-3.5" />
                     </button>
                     {unread > 0 && (
-                      <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-indigo-600 text-white">
+                      <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-[#47668A] dark:bg-[#5E81AC] text-[#FFFFFF]">
                         {unread}
                       </span>
                     )}
@@ -254,18 +255,17 @@ export function ChatView({
 
       {/* Right Pane: Active Chat */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Chat Header */}
-        <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 bg-white dark:bg-slate-900/60">
+        <div className="px-5 py-3.5 border-b border-[#E2E8F0] dark:border-[#2B303C] flex items-center justify-between gap-3 bg-[#FFFFFF] dark:bg-[#1F242D]">
           {isPublic ? (
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-500 flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-[#F1F5F9] dark:bg-[#2B303C] text-[#47668A] dark:text-[#5E81AC] flex items-center justify-center">
                 <Globe className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                <h3 className="text-sm font-bold text-[#0F172A] dark:text-[#ECEFF4]">
                   Public LAN Room
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-[#475569] dark:text-[#D8DEE9]/80">
                   Broadcasts over HTTPS to {peers.length} discovered{" "}
                   {peers.length === 1 ? "peer" : "peers"}
                 </p>
@@ -274,21 +274,23 @@ export function ChatView({
           ) : activePeer && activePeerDisplay ? (
             <div className="flex items-center justify-between w-full gap-3">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-[#F1F5F9] dark:bg-[#2B303C] text-[#47668A] dark:text-[#5E81AC] flex items-center justify-center shrink-0">
                   <Lock className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                    <h3 className="text-sm font-bold text-[#0F172A] dark:text-[#ECEFF4] truncate">
                       {activePeerDisplay.displayName}
                     </h3>
                     <span
                       className={`w-2 h-2 rounded-full ${
-                        activePeer.online ? "bg-emerald-500" : "bg-slate-400"
+                        activePeer.online
+                          ? "bg-emerald-600 dark:bg-emerald-400"
+                          : "bg-[#475569]/50"
                       }`}
                     />
                   </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                  <p className="text-xs text-[#475569] dark:text-[#D8DEE9]/80 truncate">
                     {activePeerDisplay.isAliased
                       ? `${activePeer.original_name} · `
                       : ""}
@@ -302,21 +304,23 @@ export function ChatView({
                   onEditAlias(activePeer.device_id, activePeer.original_name)
                 }
                 title="Rename peer"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium text-slate-600 dark:text-slate-300 cursor-pointer shrink-0"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#E2E8F0] dark:border-[#2B303C] hover:bg-[#F1F5F9] dark:hover:bg-[#2B303C] text-xs font-medium text-[#0F172A] dark:text-[#ECEFF4] cursor-pointer shrink-0 transition-colors"
               >
                 <Pencil className="w-3.5 h-3.5" />
                 Rename
               </button>
             </div>
           ) : (
-            <div className="text-sm text-slate-500">Select a conversation</div>
+            <div className="text-sm text-[#475569] dark:text-[#D8DEE9]">
+              Select a conversation
+            </div>
           )}
         </div>
 
         {/* Message List */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-3 bg-slate-50/40 dark:bg-slate-950/30">
+        <div className="flex-1 overflow-y-auto p-5 space-y-3 bg-[#F1F5F9]/60 dark:bg-[#161920]/60">
           {messages.length === 0 ? (
-            <div className="h-full flex flex-col items-center justify-center text-center text-slate-400 dark:text-slate-500">
+            <div className="h-full flex flex-col items-center justify-center text-center text-[#475569] dark:text-[#D8DEE9]/70">
               <MessageSquare className="w-10 h-10 mb-2 opacity-40" />
               <p className="text-sm font-medium">No messages yet</p>
               <p className="text-xs mt-0.5">
@@ -341,18 +345,18 @@ export function ChatView({
                   }`}
                 >
                   <div className="flex items-center gap-2 mb-1 px-1">
-                    <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+                    <span className="text-[11px] font-semibold text-[#475569] dark:text-[#D8DEE9]">
                       {senderDisplay}
                     </span>
-                    <span className="text-[10px] text-slate-400 dark:text-slate-500">
+                    <span className="text-[10px] text-[#475569]/75 dark:text-[#D8DEE9]/60">
                       {formatTimestampMs(msg.timestamp)}
                     </span>
                   </div>
                   <div
-                    className={`max-w-[75%] rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap break-words shadow-xs ${
+                    className={`max-w-[75%] rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap break-words ${
                       isSelf
-                        ? "bg-indigo-600 text-white rounded-br-sm"
-                        : "bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-bl-sm"
+                        ? "bg-[#47668A] dark:bg-[#5E81AC] text-[#FFFFFF] dark:text-[#ECEFF4] rounded-br-sm"
+                        : "bg-[#FFFFFF] dark:bg-[#1F242D] text-[#0F172A] dark:text-[#ECEFF4] border border-[#E2E8F0] dark:border-[#2B303C] rounded-bl-sm"
                     }`}
                   >
                     {msg.content}
@@ -365,7 +369,7 @@ export function ChatView({
         </div>
 
         {/* Input Bar */}
-        <div className="p-3.5 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80">
+        <div className="p-3.5 border-t border-[#E2E8F0] dark:border-[#2B303C] bg-[#FFFFFF] dark:bg-[#1F242D]">
           <div className="flex items-end gap-2">
             <textarea
               rows={1}
@@ -383,14 +387,14 @@ export function ChatView({
                   ? "Peer is currently offline..."
                   : "Type a message... (Enter to send, Shift+Enter for newline)"
               }
-              className="flex-1 resize-none rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-50 max-h-32"
+              className="flex-1 resize-none rounded-xl border border-[#E2E8F0] dark:border-[#2B303C] bg-[#F1F5F9] dark:bg-[#161920] px-3.5 py-2.5 text-sm text-[#0F172A] dark:text-[#ECEFF4] placeholder:text-[#475569]/70 dark:placeholder:text-[#D8DEE9]/50 focus:outline-none focus:ring-2 focus:ring-[#47668A] dark:focus:ring-[#5E81AC] disabled:opacity-50 max-h-32"
             />
             <button
               onClick={handleSend}
               disabled={
                 !draft.trim() || sending || (!isPublic && !activePeer?.online)
               }
-              className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white transition-colors cursor-pointer shrink-0"
+              className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#47668A] hover:bg-[#385270] dark:bg-[#5E81AC] dark:hover:bg-[#4B6E96] disabled:opacity-40 text-[#FFFFFF] dark:text-[#ECEFF4] transition-colors cursor-pointer shrink-0"
               title="Send message"
             >
               <Send className="w-4 h-4" />

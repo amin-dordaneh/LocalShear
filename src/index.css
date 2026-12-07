@@ -1,3 +1,36 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --nordic-bg: #F1F5F9;
+  --nordic-sidebar: #E6ECF2;
+  --nordic-card: #FFFFFF;
+  --nordic-border: #E2E8F0;
+  --nordic-highlight: #E2E8F0;
+  --nordic-accent: #47668A;
+  --nordic-accent-hover: #385270;
+  --nordic-text: #0F172A;
+  --nordic-text-muted: #475569;
+}
+
+.dark {
+  --nordic-bg: #161920;
+  --nordic-sidebar: #1A1D24;
+  --nordic-card: #1F242D;
+  --nordic-border: #2B303C;
+  --nordic-highlight: #2B303C;
+  --nordic-accent: #5E81AC;
+  --nordic-accent-hover: #4B6E96;
+  --nordic-text: #ECEFF4;
+  --nordic-text-muted: #D8DEE9;
+}
+
+* {
+  scrollbar-color: var(--nordic-border) transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--nordic-accent);
+  outline-offset: 2px;
+}

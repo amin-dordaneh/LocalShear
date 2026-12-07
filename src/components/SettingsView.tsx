@@ -48,29 +48,29 @@ export function SettingsView({
   return (
     <div className="space-y-6 max-w-2xl">
       <div>
-        <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+        <h2 className="text-xl font-bold text-[#0F172A] dark:text-[#ECEFF4]">
           Settings
         </h2>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
+        <p className="text-sm text-[#475569] dark:text-[#D8DEE9]">
           Configure device identity, storage path, and security preferences.
         </p>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-6 space-y-5">
+      <div className="rounded-2xl border border-[#E2E8F0] dark:border-[#2B303C] bg-[#FFFFFF] dark:bg-[#1F242D] p-6 space-y-5 transition-colors duration-200">
         <div>
-          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+          <label className="block text-sm font-medium text-[#0F172A] dark:text-[#ECEFF4] mb-1.5">
             Device Name
           </label>
           <input
             type="text"
             value={deviceName}
             onChange={(e) => setDeviceName(e.target.value)}
-            className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full px-3.5 py-2 rounded-xl border border-[#E2E8F0] dark:border-[#2B303C] bg-[#F1F5F9] dark:bg-[#161920] text-sm text-[#0F172A] dark:text-[#ECEFF4] focus:outline-none focus:ring-2 focus:ring-[#47668A] dark:focus:ring-[#5E81AC]"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+          <label className="block text-sm font-medium text-[#0F172A] dark:text-[#ECEFF4] mb-1.5">
             Default Download Folder
           </label>
           <div className="flex gap-2">
@@ -78,11 +78,11 @@ export function SettingsView({
               type="text"
               value={downloadDir}
               onChange={(e) => setDownloadDir(e.target.value)}
-              className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm text-slate-900 dark:text-white font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="flex-1 px-3.5 py-2 rounded-xl border border-[#E2E8F0] dark:border-[#2B303C] bg-[#F1F5F9] dark:bg-[#161920] text-sm text-[#0F172A] dark:text-[#ECEFF4] font-mono focus:outline-none focus:ring-2 focus:ring-[#47668A] dark:focus:ring-[#5E81AC]"
             />
             <button
               onClick={handleBrowseFolder}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium text-slate-700 dark:text-slate-200 cursor-pointer"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#E2E8F0] dark:border-[#2B303C] hover:bg-[#F1F5F9] dark:hover:bg-[#2B303C] text-sm font-medium text-[#0F172A] dark:text-[#ECEFF4] cursor-pointer transition-colors"
             >
               <FolderOpen className="w-4 h-4" />
               Browse
@@ -90,13 +90,13 @@ export function SettingsView({
           </div>
         </div>
 
-        <div className="pt-2 space-y-4 border-t border-slate-100 dark:border-slate-800">
+        <div className="pt-2 space-y-4 border-t border-[#E2E8F0] dark:border-[#2B303C]">
           <label className="flex items-center justify-between cursor-pointer">
             <div>
-              <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
+              <p className="text-sm font-medium text-[#0F172A] dark:text-[#ECEFF4]">
                 Auto-accept from paired devices
               </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-[#475569] dark:text-[#D8DEE9]/75">
                 Skip confirmation prompt when receiving files from trusted peers.
               </p>
             </div>
@@ -104,16 +104,16 @@ export function SettingsView({
               type="checkbox"
               checked={autoAccept}
               onChange={(e) => setAutoAccept(e.target.checked)}
-              className="w-4 h-4 accent-indigo-600 rounded"
+              className="w-4 h-4 accent-[#47668A] dark:accent-[#5E81AC] rounded"
             />
           </label>
 
           <label className="flex items-center justify-between cursor-pointer">
             <div>
-              <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
+              <p className="text-sm font-medium text-[#0F172A] dark:text-[#ECEFF4]">
                 Real-time Clipboard Sync
               </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-[#475569] dark:text-[#D8DEE9]/75">
                 Sync text and images over WSS with paired devices.
               </p>
             </div>
@@ -121,7 +121,7 @@ export function SettingsView({
               type="checkbox"
               checked={clipSync}
               onChange={(e) => setClipSync(e.target.checked)}
-              className="w-4 h-4 accent-indigo-600 rounded"
+              className="w-4 h-4 accent-[#47668A] dark:accent-[#5E81AC] rounded"
             />
           </label>
         </div>
@@ -129,13 +129,13 @@ export function SettingsView({
         <div className="pt-2 flex items-center justify-between">
           <button
             onClick={handleSave}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#47668A] hover:bg-[#385270] dark:bg-[#5E81AC] dark:hover:bg-[#4B6E96] text-[#FFFFFF] dark:text-[#ECEFF4] text-sm font-semibold transition-colors cursor-pointer"
           >
             <Save className="w-4 h-4" />
             Save Settings
           </button>
           {savedToast && (
-            <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
+            <span className="text-xs font-medium text-emerald-700 dark:text-emerald-300">
               Settings saved!
             </span>
           )}
@@ -143,15 +143,15 @@ export function SettingsView({
       </div>
 
       {identity && (
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 p-5 space-y-2">
-          <div className="flex items-center gap-2 text-sm font-semibold text-slate-800 dark:text-slate-200">
-            <Shield className="w-4 h-4 text-emerald-500" />
+        <div className="rounded-2xl border border-[#E2E8F0] dark:border-[#2B303C] bg-[#FFFFFF] dark:bg-[#1F242D] p-5 space-y-2 transition-colors duration-200">
+          <div className="flex items-center gap-2 text-sm font-semibold text-[#0F172A] dark:text-[#ECEFF4]">
+            <Shield className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
             TLS Identity
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 font-mono break-all">
+          <p className="text-xs text-[#475569] dark:text-[#D8DEE9]/80 font-mono break-all">
             Fingerprint (SHA-256): {identity.fingerprint}
           </p>
-          <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">
+          <p className="text-xs text-[#475569] dark:text-[#D8DEE9]/80 font-mono">
             Device ID: {identity.device_id} · HTTPS Port: {identity.port}
           </p>
         </div>

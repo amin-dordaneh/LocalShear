@@ -30,13 +30,14 @@ interface DevicesViewProps {
 
 function OsIcon({ os }: { os: string }) {
   const lower = os.toLowerCase();
+  const cls = "w-6 h-6 text-[#47668A] dark:text-[#5E81AC]";
   if (lower.includes("android") || lower.includes("ios")) {
-    return <Smartphone className="w-6 h-6 text-indigo-500" />;
+    return <Smartphone className={cls} />;
   }
   if (lower.includes("windows") || lower.includes("linux")) {
-    return <Monitor className="w-6 h-6 text-indigo-500" />;
+    return <Monitor className={cls} />;
   }
-  return <Laptop className="w-6 h-6 text-indigo-500" />;
+  return <Laptop className={cls} />;
 }
 
 function findPeerCardAtPoint(x: number, y: number): string | null {
@@ -110,28 +111,28 @@ export function DevicesView({
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+          <h2 className="text-xl font-bold text-[#0F172A] dark:text-[#ECEFF4]">
             Nearby Devices
           </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Drag & drop files onto any device card or click Send Files.
+          <p className="text-sm text-[#475569] dark:text-[#D8DEE9]">
+            Drag & drop files onto any device card or click Send.
           </p>
         </div>
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-medium">
-          <Radio className="w-3.5 h-3.5 animate-pulse" />
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#E2E8F0] dark:border-[#2B303C] bg-[#FFFFFF] dark:bg-[#1F242D] text-[#47668A] dark:text-[#5E81AC] text-xs font-medium">
+          <Radio className="w-3.5 h-3.5" />
           mDNS Active
         </div>
       </div>
 
       {peers.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-12 text-center bg-white/50 dark:bg-slate-900/40">
-          <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center mx-auto mb-3">
-            <Radio className="w-6 h-6 animate-pulse" />
+        <div className="rounded-2xl border border-dashed border-[#E2E8F0] dark:border-[#2B303C] p-12 text-center bg-[#FFFFFF] dark:bg-[#1F242D] transition-colors duration-200">
+          <div className="w-12 h-12 rounded-2xl bg-[#F1F5F9] dark:bg-[#2B303C] text-[#47668A] dark:text-[#5E81AC] flex items-center justify-center mx-auto mb-3">
+            <Radio className="w-6 h-6" />
           </div>
-          <h3 className="text-base font-semibold text-slate-800 dark:text-slate-200">
+          <h3 className="text-base font-semibold text-[#0F172A] dark:text-[#ECEFF4]">
             Searching for devices on your LAN...
           </h3>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">
+          <p className="text-sm text-[#475569] dark:text-[#D8DEE9] mt-1 max-w-md mx-auto">
             Make sure LocalShear is running on another device on the same Wi-Fi or
             Ethernet network.
           </p>
@@ -149,29 +150,29 @@ export function DevicesView({
               <div
                 key={peer.device_id}
                 data-peer-id={peer.device_id}
-                className={`relative rounded-2xl border p-5 transition-all bg-white dark:bg-slate-900/80 ${
+                className={`relative rounded-2xl border p-5 transition-colors duration-200 bg-[#FFFFFF] dark:bg-[#1F242D] ${
                   isDropTarget
-                    ? "border-indigo-500 ring-2 ring-indigo-500/30 scale-[1.01] bg-indigo-50/40 dark:bg-indigo-950/30"
-                    : "border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 shadow-sm"
+                    ? "border-[#47668A] dark:border-[#5E81AC] ring-2 ring-[#47668A]/30 dark:ring-[#5E81AC]/30"
+                    : "border-[#E2E8F0] dark:border-[#2B303C] hover:border-[#47668A]/50 dark:hover:border-[#5E81AC]/50"
                 }`}
               >
                 {isDropTarget && (
-                  <div className="absolute inset-0 rounded-2xl bg-indigo-600/10 backdrop-blur-[1px] flex flex-col items-center justify-center z-10 pointer-events-none">
-                    <UploadCloud className="w-8 h-8 text-indigo-600 dark:text-indigo-400 mb-1" />
-                    <span className="text-sm font-semibold text-indigo-700 dark:text-indigo-300">
-                      Drop to send to {peer.device_name}
+                  <div className="absolute inset-0 rounded-2xl bg-[#F1F5F9]/90 dark:bg-[#161920]/90 flex flex-col items-center justify-center z-10 pointer-events-none">
+                    <UploadCloud className="w-8 h-8 text-[#47668A] dark:text-[#5E81AC] mb-1" />
+                    <span className="text-sm font-semibold text-[#0F172A] dark:text-[#ECEFF4]">
+                      Drop to send to {displayName}
                     </span>
                   </div>
                 )}
 
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-11 h-11 rounded-xl bg-indigo-500/10 flex items-center justify-center shrink-0">
+                    <div className="w-11 h-11 rounded-xl bg-[#F1F5F9] dark:bg-[#2B303C] flex items-center justify-center shrink-0">
                       <OsIcon os={peer.os} />
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <h3 className="font-semibold text-slate-900 dark:text-white truncate">
+                        <h3 className="font-semibold text-[#0F172A] dark:text-[#ECEFF4] truncate">
                           {displayName}
                         </h3>
                         <button
@@ -179,38 +180,38 @@ export function DevicesView({
                             onEditAlias(peer.device_id, peer.device_name)
                           }
                           title="Rename peer"
-                          className="p-1 rounded-md text-slate-400 hover:text-indigo-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+                          className="p-1 rounded-md text-[#475569] dark:text-[#D8DEE9]/70 hover:text-[#47668A] dark:hover:text-[#5E81AC] hover:bg-[#F1F5F9] dark:hover:bg-[#2B303C] transition-colors cursor-pointer shrink-0"
                         >
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
                       </div>
                       {isAliased && (
-                        <p className="text-[11px] text-slate-400 dark:text-slate-500 truncate">
+                        <p className="text-[11px] text-[#475569] dark:text-[#D8DEE9]/70 truncate">
                           {peer.device_name}
                         </p>
                       )}
-                      <p className="text-xs text-slate-500 dark:text-slate-400 font-mono truncate">
+                      <p className="text-xs text-[#475569] dark:text-[#D8DEE9]/80 font-mono truncate">
                         {peer.ip}:{peer.port} · {peer.os}
                       </p>
                     </div>
                   </div>
 
                   {peer.paired ? (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 shrink-0">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 shrink-0">
                       <ShieldCheck className="w-3.5 h-3.5" />
                       Paired
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 shrink-0">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F1F5F9] dark:bg-[#2B303C] text-[#475569] dark:text-[#D8DEE9] shrink-0">
                       Nearby
                     </span>
                   )}
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                <div className="mt-4 pt-3 border-t border-[#E2E8F0] dark:border-[#2B303C] flex items-center justify-between gap-2">
                   <button
                     onClick={() => handlePickFiles(peer.device_id)}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-colors cursor-pointer"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#47668A] hover:bg-[#385270] dark:bg-[#5E81AC] dark:hover:bg-[#4B6E96] text-[#FFFFFF] dark:text-[#ECEFF4] text-xs font-semibold transition-colors cursor-pointer"
                   >
                     <Send className="w-3.5 h-3.5" />
                     Send
@@ -219,7 +220,7 @@ export function DevicesView({
                   <button
                     onClick={() => onOpenChat(peer.device_id)}
                     title="Private 1-on-1 Chat"
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-medium transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E2E8F0] dark:border-[#2B303C] hover:bg-[#F1F5F9] dark:hover:bg-[#2B303C] text-[#0F172A] dark:text-[#ECEFF4] text-xs font-medium transition-colors cursor-pointer"
                   >
                     <MessageSquare className="w-3.5 h-3.5" />
                     Chat
@@ -229,7 +230,7 @@ export function DevicesView({
                     <button
                       onClick={() => onUnpair(peer.device_id)}
                       title="Unpair device"
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-rose-50 dark:hover:bg-rose-950/30 hover:text-rose-600 dark:hover:text-rose-400 text-slate-600 dark:text-slate-300 text-xs font-medium transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E2E8F0] dark:border-[#2B303C] hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400 text-[#475569] dark:text-[#D8DEE9] text-xs font-medium transition-colors cursor-pointer"
                     >
                       <Link2Off className="w-3.5 h-3.5" />
                       Unpair
@@ -238,7 +239,7 @@ export function DevicesView({
                     <button
                       onClick={() => onRequestPair(peer)}
                       title="Pair with 6-digit PIN"
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-medium transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E2E8F0] dark:border-[#2B303C] hover:bg-[#F1F5F9] dark:hover:bg-[#2B303C] text-[#0F172A] dark:text-[#ECEFF4] text-xs font-medium transition-colors cursor-pointer"
                     >
                       <Link2 className="w-3.5 h-3.5" />
                       Pair
@@ -252,8 +253,8 @@ export function DevicesView({
       )}
 
       {peers.some((p) => p.paired) && (
-        <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-          <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+        <div className="flex items-center gap-2 text-xs text-[#475569] dark:text-[#D8DEE9]">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
           Paired devices share verified TLS fingerprints and can sync clipboards over WSS.
         </div>
       )}

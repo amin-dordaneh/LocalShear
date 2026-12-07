@@ -1,6 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, Clipboard, Copy, Image as ImageIcon, Trash2 } from "lucide-react";
-import { useState } from "react";
 import { formatTime } from "../lib/format";
 import { ClipboardItem } from "../types";
 
@@ -47,7 +46,7 @@ function RgbaCanvas({
       ref={canvasRef}
       width={width}
       height={height}
-      className="max-h-40 w-auto rounded-lg border border-slate-200 dark:border-slate-700 object-contain"
+      className="max-h-40 w-auto rounded-lg border border-[#E2E8F0] dark:border-[#2B303C] object-contain"
     />
   );
 }
@@ -71,10 +70,10 @@ export function ClipboardView({
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+          <h2 className="text-xl font-bold text-[#0F172A] dark:text-[#ECEFF4]">
             Clipboard History
           </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-sm text-[#475569] dark:text-[#D8DEE9]">
             Real-time encrypted clipboard sync across paired devices.
           </p>
         </div>
@@ -84,8 +83,8 @@ export function ClipboardView({
             onClick={onToggleSync}
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
               syncEnabled
-                ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
-                : "bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
+                ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                : "bg-[#E2E8F0] dark:bg-[#2B303C] text-[#475569] dark:text-[#D8DEE9]"
             }`}
           >
             {syncEnabled ? "Sync ON" : "Sync OFF"}
@@ -94,7 +93,7 @@ export function ClipboardView({
           {items.length > 0 && (
             <button
               onClick={onClearHistory}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E2E8F0] dark:border-[#2B303C] bg-[#FFFFFF] dark:bg-[#1F242D] hover:bg-[#E2E8F0] dark:hover:bg-[#2B303C] text-xs font-medium text-[#0F172A] dark:text-[#ECEFF4] transition-colors cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
               Clear
@@ -104,9 +103,9 @@ export function ClipboardView({
       </div>
 
       {items.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-12 text-center">
-          <Clipboard className="w-8 h-8 text-slate-400 mx-auto mb-2" />
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+        <div className="rounded-2xl border border-dashed border-[#E2E8F0] dark:border-[#2B303C] bg-[#FFFFFF] dark:bg-[#1F242D] p-12 text-center">
+          <Clipboard className="w-8 h-8 text-[#475569] dark:text-[#D8DEE9]/60 mx-auto mb-2" />
+          <p className="text-sm text-[#475569] dark:text-[#D8DEE9]">
             Copy text or an image to see it appear here.
           </p>
         </div>
@@ -115,23 +114,23 @@ export function ClipboardView({
           {items.map((item) => (
             <div
               key={item.id}
-              className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-4 flex items-start justify-between gap-4"
+              className="rounded-2xl border border-[#E2E8F0] dark:border-[#2B303C] bg-[#FFFFFF] dark:bg-[#1F242D] p-4 flex items-start justify-between gap-4 transition-colors duration-200"
             >
               <div className="min-w-0 flex-1 space-y-2">
-                <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                  <span className="font-semibold text-slate-700 dark:text-slate-300">
+                <div className="flex items-center gap-2 text-xs text-[#475569] dark:text-[#D8DEE9]/75">
+                  <span className="font-semibold text-[#0F172A] dark:text-[#ECEFF4]">
                     {item.source_device_name}
                   </span>
                   <span>·</span>
                   <span>{formatTime(item.timestamp)}</span>
                   <span>·</span>
-                  <span className="uppercase font-mono text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">
+                  <span className="uppercase font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#F1F5F9] dark:bg-[#2B303C]">
                     {item.kind}
                   </span>
                 </div>
 
                 {item.kind === "text" && item.text && (
-                  <pre className="text-sm text-slate-800 dark:text-slate-200 whitespace-pre-wrap break-words font-sans max-h-36 overflow-y-auto">
+                  <pre className="text-sm text-[#0F172A] dark:text-[#ECEFF4] whitespace-pre-wrap break-words font-sans max-h-36 overflow-y-auto">
                     {item.text}
                   </pre>
                 )}
@@ -146,7 +145,7 @@ export function ClipboardView({
                         width={item.image_width}
                         height={item.image_height}
                       />
-                      <span className="inline-flex items-center gap-1 text-xs text-slate-500">
+                      <span className="inline-flex items-center gap-1 text-xs text-[#475569] dark:text-[#D8DEE9]">
                         <ImageIcon className="w-3.5 h-3.5" />
                         {item.image_width} × {item.image_height}
                       </span>
@@ -156,11 +155,11 @@ export function ClipboardView({
 
               <button
                 onClick={() => handleCopy(item.id)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 shrink-0 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E2E8F0] dark:border-[#2B303C] hover:bg-[#F1F5F9] dark:hover:bg-[#2B303C] text-xs font-medium text-[#0F172A] dark:text-[#ECEFF4] shrink-0 transition-colors cursor-pointer"
               >
                 {copiedId === item.id ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-emerald-500" />
+                    <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                     Copied
                   </>
                 ) : (

@@ -460,7 +460,7 @@ export default function App() {
   const aliases = settings?.peer_aliases ?? {};
 
   return (
-    <div className="h-screen w-screen overflow-hidden flex bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+    <div className="h-screen w-screen overflow-hidden flex bg-[#F1F5F9] dark:bg-[#161920] text-[#0F172A] dark:text-[#ECEFF4] transition-colors duration-200">
       <Sidebar
         activeTab={activeTab}
         onSelectTab={handleSelectTab}

@@ -2,7 +2,10 @@
 
 **Fast, encrypted LAN file transfer, real-time clipboard sync, and private/public local chat — built with Rust, Tauri v2, and React.**
 
-[![Latest Release](https://img.shields.io/github/v/release/amin-dordaneh/LocalShear?style=flat-square&color=4f46e5)](https://github.com/amin-dordaneh/LocalShear/releases/latest)
+Built with a **Steel & Nordic** aesthetic for crisp Dark and Light mode clarity.
+
+[![Download Installer](https://img.shields.io/badge/Download-Windows%20x64%20Installer-5E81AC?style=for-the-badge&logo=windows)](https://github.com/amin-dordaneh/LocalShear/releases/latest/download/LocalShear_x64-setup.exe)
+[![Latest Release](https://img.shields.io/github/v/release/amin-dordaneh/LocalShear?style=flat-square&color=47668A)](https://github.com/amin-dordaneh/LocalShear/releases/latest)
 [![Rust](https://img.shields.io/badge/Rust-1.80%2B-orange?style=flat-square&logo=rust)](https://www.rust-lang.org/)
 [![Tauri v2](https://img.shields.io/badge/Tauri-v2-24C8DB?style=flat-square&logo=tauri)](https://v2.tauri.app/)
 [![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react)](https://react.dev/)
@@ -13,14 +16,15 @@
 
 ## Download
 
-> **[Download LocalShear for Windows (x64 Installer)](https://github.com/amin-dordaneh/LocalShear/releases/latest/download/LocalShear_0.1.0_x64-setup.exe)**
+> **[Download LocalShear for Windows (x64 Setup)](https://github.com/amin-dordaneh/LocalShear/releases/latest/download/LocalShear_x64-setup.exe)**
 >
-> Direct link: `https://github.com/amin-dordaneh/LocalShear/releases/latest/download/LocalShear_0.1.0_x64-setup.exe`
+> Permanent direct link: `https://github.com/amin-dordaneh/LocalShear/releases/latest/download/LocalShear_x64-setup.exe`
 
 ---
 
 ## Key Features
 
+- **Steel & Nordic UI:** Flat, distraction-free interface with Muted Dark Steel / Slate Grey dark mode and Cool Nordic Mist light mode.
 - **Zero-Config LAN Discovery (`mDNS`):** Automatically discovers nearby LocalShear devices on your Wi-Fi or Ethernet network using `_lansync._tcp.local.` via `mdns-sd`.
 - **TLS Encryption & 6-Digit PIN Pairing:** Auto-generates self-signed TLS certificates (`rcgen`) on first launch, verifies peer SHA-256 certificate fingerprints (`rustls`), and pairs devices with a 6-digit PIN flow.
 - **Streaming Multi-GB File Transfers:** Streams chunks directly to disk over HTTPS (`axum` + `reqwest`) without buffering entire files in RAM. Supports OS Drag & Drop onto device cards, accept/reject prompts, auto-accept for paired devices, 100ms-throttled progress channels, and **Open** / **Open Location** buttons on completed files.
@@ -60,8 +64,8 @@ npm install
 # Run in development mode
 npm run tauri dev
 
-# Build production installer
-npm run tauri build
+# Build production installer (outputs LocalShear_x64-setup.exe)
+npm run build:release
 ```
 
 ---
