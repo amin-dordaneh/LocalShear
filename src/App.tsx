@@ -11,7 +11,7 @@ import {
   PinEntryModal,
 } from "./components/Modals";
 import { SettingsView } from "./components/SettingsView";
-import { NavTab, Sidebar } from "./components/Sidebar";
+import { MobileBottomNav, NavTab, Sidebar } from "./components/Sidebar";
 import { TransfersView } from "./components/TransfersView";
 import {
   AppSettings,
@@ -303,6 +303,65 @@ export default function App() {
     []
   );
 
+  const handleSendBrowserFiles = useCallback(
+    async (peerId: string, files: File[]) => {
+      setActiveTab("transfers");
+      setUnreadTransfers(0);
+      const CHUNK_SIZE = 512 * 1024;
+      const stagedPaths: string[] = [];
+
+      try {
+        for (const file of files) {
+          const stagedPath = await invoke<string>("begin_staged_upload", {
+            fileName: file.name,
+          });
+          stagedPaths.push(stagedPath);
+
+          let offset = 0;
+          while (offset < file.size) {
+            const slice = file.slice(offset, offset + CHUNK_SIZE);
+            const buf = await slice.arrayBuffer();
+            await invoke("append_staged_upload_chunk", {
+              stagedPath,
+              chunk: Array.from(new Uint8Array(buf)),
+            });
+            offset += CHUNK_SIZE;
+          }
+        }
+
+        const channel = new Channel<TransferProgressEvent>();
+        channel.onmessage = (ev) => {
+          setTransfers((prev) =>
+            prev.map((t) =>
+              t.id === ev.transfer_id
+                ? {
+                    ...t,
+                    bytes_transferred: ev.bytes_transferred,
+                    speed_bps: ev.speed_bps,
+                    status: ev.status,
+                    error: ev.error ?? t.error,
+                  }
+                : t
+            )
+          );
+        };
+
+        await invoke("send_files", {
+          peerId,
+          filePaths: stagedPaths,
+          onProgress: channel,
+        });
+      } catch (err) {
+        setBannerError(String(err));
+      } finally {
+        for (const p of stagedPaths) {
+          invoke("cleanup_staged_upload", { stagedPath: p }).catch(() => {});
+        }
+      }
+    },
+    []
+  );
+
   const handleRequestPair = async (peer: PeerInfo) => {
     setPairingError(null);
     try {
@@ -436,7 +495,7 @@ export default function App() {
   const aliases = settings?.peer_aliases ?? {};
 
   return (
-    <div className="h-screen w-screen overflow-hidden flex bg-[#F1F5F9] dark:bg-[#161920] text-[#0F172A] dark:text-[#ECEFF4] transition-colors duration-200">
+    <div className="h-[100dvh] w-screen overflow-hidden flex flex-col md:flex-row bg-[#F1F5F9] dark:bg-[#161920] text-[#0F172A] dark:text-[#ECEFF4] transition-colors duration-200">
       <Sidebar
         activeTab={activeTab}
         onSelectTab={handleSelectTab}
@@ -451,7 +510,7 @@ export default function App() {
         onToggleTheme={() => setDarkMode((d) => !d)}
       />
 
-      <main className="flex-1 overflow-y-auto p-6 md:p-8">
+      <main className="flex-1 overflow-y-auto p-4 md:p-8">
         {bannerError && (
           <div className="mb-4 px-4 py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs flex items-center justify-between">
             <span>{bannerError}</span>
@@ -469,6 +528,7 @@ export default function App() {
             peers={peers}
             aliases={aliases}
             onSendFiles={handleSendFiles}
+            onSendBrowserFiles={handleSendBrowserFiles}
             onRequestPair={handleRequestPair}
             onUnpair={handleUnpair}
             onEditAlias={(deviceId, originalName) =>
@@ -526,6 +586,15 @@ export default function App() {
           />
         )}
       </main>
+
+      <MobileBottomNav
+        activeTab={activeTab}
+        onSelectTab={handleSelectTab}
+        activeTransfersCount={activeTransfersCount}
+        unreadTransfersCount={unreadTransfers}
+        peersCount={peers.length}
+        unreadChatCount={unreadChatCount}
+      />
 
       {incomingPrompt && (
         <IncomingTransferModal

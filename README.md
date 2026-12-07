@@ -4,7 +4,8 @@
 
 Built with a **Steel & Nordic** aesthetic for crisp Dark and Light mode clarity.
 
-[![Download Installer](https://img.shields.io/badge/Download-Windows%20x64%20Installer-5E81AC?style=for-the-badge&logo=windows)](https://github.com/amin-dordaneh/LocalShear/releases/latest/download/LocalShear_x64-setup.exe)
+[![Download Windows](https://img.shields.io/badge/Download-Windows%20x64%20Installer-5E81AC?style=for-the-badge&logo=windows)](https://github.com/amin-dordaneh/LocalShear/releases/latest/download/LocalShear_x64-setup.exe)
+[![Download Android](https://img.shields.io/badge/Download-Android%20APK-3DDC84?style=for-the-badge&logo=android)](https://github.com/amin-dordaneh/LocalShear/releases/latest/download/LocalShear-android.apk)
 [![Latest Release](https://img.shields.io/github/v/release/amin-dordaneh/LocalShear?style=flat-square&color=47668A)](https://github.com/amin-dordaneh/LocalShear/releases/latest)
 [![Rust](https://img.shields.io/badge/Rust-1.80%2B-orange?style=flat-square&logo=rust)](https://www.rust-lang.org/)
 [![Tauri v2](https://img.shields.io/badge/Tauri-v2-24C8DB?style=flat-square&logo=tauri)](https://v2.tauri.app/)
@@ -16,9 +17,12 @@ Built with a **Steel & Nordic** aesthetic for crisp Dark and Light mode clarity.
 
 ## Download
 
-> **[Download LocalShear for Windows (x64 Setup)](https://github.com/amin-dordaneh/LocalShear/releases/latest/download/LocalShear_x64-setup.exe)**
->
-> Permanent direct link: `https://github.com/amin-dordaneh/LocalShear/releases/latest/download/LocalShear_x64-setup.exe`
+- **[Download LocalShear for Windows (x64 Setup)](https://github.com/amin-dordaneh/LocalShear/releases/latest/download/LocalShear_x64-setup.exe)**
+- **[Download LocalShear for Android (APK)](https://github.com/amin-dordaneh/LocalShear/releases/latest/download/LocalShear-android.apk)**
+
+Permanent direct links:
+- Windows: `https://github.com/amin-dordaneh/LocalShear/releases/latest/download/LocalShear_x64-setup.exe`
+- Android: `https://github.com/amin-dordaneh/LocalShear/releases/latest/download/LocalShear-android.apk`
 
 ---
 
@@ -64,8 +68,11 @@ npm install
 # Run in development mode
 npm run tauri dev
 
-# Build production installer (outputs LocalShear_x64-setup.exe)
+# Build production installer (Windows)
 npm run build:release
+
+# Build Android APK
+npm run build:android
 ```
 
 ---

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { open } from "@tauri-apps/plugin-dialog";
 import {
@@ -22,6 +22,7 @@ interface DevicesViewProps {
   peers: PeerInfo[];
   aliases: Record<string, string>;
   onSendFiles: (peerId: string, filePaths: string[]) => void;
+  onSendBrowserFiles: (peerId: string, files: File[]) => void;
   onRequestPair: (peer: PeerInfo) => void;
   onUnpair: (deviceId: string) => void;
   onEditAlias: (deviceId: string, originalName: string) => void;
@@ -59,12 +60,16 @@ export function DevicesView({
   peers,
   aliases,
   onSendFiles,
+  onSendBrowserFiles,
   onRequestPair,
   onUnpair,
   onEditAlias,
   onOpenChat,
 }: DevicesViewProps) {
   const [hoveredPeerId, setHoveredPeerId] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const targetPeerRef = useRef<string | null>(null);
+  const isAndroid = /Android/i.test(navigator.userAgent);
 
   useEffect(() => {
     let unlisten: (() => void) | undefined;
@@ -96,19 +101,49 @@ export function DevicesView({
   }, [onSendFiles]);
 
   const handlePickFiles = async (peerId: string) => {
-    const selected = await open({
-      multiple: true,
-      directory: false,
-    });
-    if (!selected) return;
-    const paths = Array.isArray(selected) ? selected : [selected];
-    if (paths.length > 0) {
-      onSendFiles(peerId, paths);
+    if (isAndroid) {
+      targetPeerRef.current = peerId;
+      fileInputRef.current?.click();
+      return;
+    }
+
+    try {
+      const selected = await open({
+        multiple: true,
+        directory: false,
+      });
+      if (!selected) return;
+      const paths = Array.isArray(selected) ? selected : [selected];
+      if (paths.some((p) => p.startsWith("content://"))) {
+        targetPeerRef.current = peerId;
+        fileInputRef.current?.click();
+        return;
+      }
+      if (paths.length > 0) {
+        onSendFiles(peerId, paths);
+      }
+    } catch {
+      targetPeerRef.current = peerId;
+      fileInputRef.current?.click();
     }
   };
 
   return (
     <div className="space-y-6">
+      <input
+        ref={fileInputRef}
+        type="file"
+        multiple
+        className="hidden"
+        onChange={(e) => {
+          const files = e.target.files ? Array.from(e.target.files) : [];
+          const peerId = targetPeerRef.current;
+          e.target.value = "";
+          if (peerId && files.length > 0) {
+            onSendBrowserFiles(peerId, files);
+          }
+        }}
+      />
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-xl font-bold text-[#0F172A] dark:text-[#ECEFF4]">
@@ -208,7 +243,7 @@ export function DevicesView({
                   )}
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-[#E2E8F0] dark:border-[#2B303C] flex items-center justify-between gap-2">
+                <div className="mt-4 pt-3 border-t border-[#E2E8F0] dark:border-[#2B303C] flex flex-wrap items-center justify-between gap-2">
                   <button
                     onClick={() => handlePickFiles(peer.device_id)}
                     className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#47668A] hover:bg-[#385270] dark:bg-[#5E81AC] dark:hover:bg-[#4B6E96] text-[#FFFFFF] dark:text-[#ECEFF4] text-xs font-semibold transition-colors cursor-pointer"

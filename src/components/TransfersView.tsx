@@ -201,8 +201,10 @@ export function TransfersView({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
-                  {t.status === "completed" && t.file_path && (
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  {t.status === "completed" &&
+                    t.file_path &&
+                    !/Android/i.test(navigator.userAgent) && (
                     <>
                       <button
                         onClick={() => onOpenFile(t.file_path!)}

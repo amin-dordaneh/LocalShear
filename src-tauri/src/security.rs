@@ -44,12 +44,13 @@ pub fn compute_cert_fingerprint_from_pem(cert_pem: &str) -> Result<String, Strin
 }
 
 pub async fn ensure_tls_identity(state: &Arc<AppState>) -> Result<(), String> {
-    tokio::fs::create_dir_all(&state.config_dir)
+    let config_dir = state.config_dir.read().await.clone();
+    tokio::fs::create_dir_all(&config_dir)
         .await
         .map_err(|e| format!("Failed to create config dir: {e}"))?;
 
-    let cert_path = state.config_dir.join("cert.pem");
-    let key_path = state.config_dir.join("key.pem");
+    let cert_path = config_dir.join("cert.pem");
+    let key_path = config_dir.join("key.pem");
 
     let (cert_pem, key_pem) = if cert_path.exists() && key_path.exists() {
         let cert = tokio::fs::read_to_string(&cert_path)

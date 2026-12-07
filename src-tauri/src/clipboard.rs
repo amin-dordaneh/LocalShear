@@ -4,10 +4,12 @@ use axum::extract::ws::{Message, WebSocket};
 use axum::extract::{Query, State, WebSocketUpgrade};
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
+#[cfg(desktop)]
 use base64::Engine;
 use chrono::Utc;
 use futures_util::{SinkExt, StreamExt};
 use serde::Deserialize;
+#[cfg(desktop)]
 use std::borrow::Cow;
 use std::collections::HashSet;
 use std::sync::Arc;
@@ -16,6 +18,7 @@ use tokio_tungstenite::tungstenite::Message as TungMessage;
 use tokio_tungstenite::{connect_async_tls_with_config, Connector};
 use tracing::{debug, info, warn};
 
+#[cfg(desktop)]
 const MAX_IMAGE_BYTES: usize = 16 * 1024 * 1024;
 
 #[derive(Debug, Deserialize)]
@@ -23,6 +26,7 @@ pub struct WsClipboardQuery {
     pub device_id: String,
 }
 
+#[allow(dead_code)]
 enum LocalClipData {
     Text(String, String),
     Image {
@@ -33,6 +37,7 @@ enum LocalClipData {
     },
 }
 
+#[cfg(desktop)]
 fn read_system_clipboard() -> Option<LocalClipData> {
     let mut cb = arboard::Clipboard::new().ok()?;
 
@@ -63,11 +68,13 @@ fn read_system_clipboard() -> Option<LocalClipData> {
     None
 }
 
+#[cfg(desktop)]
 fn write_system_clipboard_text(text: &str) -> Result<(), String> {
     let mut cb = arboard::Clipboard::new().map_err(|e| e.to_string())?;
     cb.set_text(text.to_string()).map_err(|e| e.to_string())
 }
 
+#[cfg(desktop)]
 fn write_system_clipboard_image(b64: &str, width: usize, height: usize) -> Result<(), String> {
     let bytes = base64::engine::general_purpose::STANDARD
         .decode(b64)
@@ -79,6 +86,73 @@ fn write_system_clipboard_image(b64: &str, width: usize, height: usize) -> Resul
         bytes: Cow::Owned(bytes),
     })
     .map_err(|e| e.to_string())
+}
+
+async fn read_clipboard_async(state: &Arc<AppState>) -> Option<LocalClipData> {
+    #[cfg(desktop)]
+    {
+        let _ = state;
+        tokio::task::spawn_blocking(read_system_clipboard)
+            .await
+            .ok()
+            .flatten()
+    }
+    #[cfg(not(desktop))]
+    {
+        use tauri_plugin_clipboard_manager::ClipboardExt;
+        let app = state.app_handle.read().await.clone()?;
+        let text = app.clipboard().read_text().ok()?;
+        if text.is_empty() {
+            return None;
+        }
+        let hash = blake3::hash(text.as_bytes()).to_hex().to_string();
+        Some(LocalClipData::Text(text, hash))
+    }
+}
+
+async fn write_clipboard_async(
+    state: &Arc<AppState>,
+    kind: ClipboardContentKind,
+    text: Option<String>,
+    image_base64: Option<String>,
+    width: usize,
+    height: usize,
+) -> Result<(), String> {
+    #[cfg(desktop)]
+    {
+        let _ = state;
+        tokio::task::spawn_blocking(move || match kind {
+            ClipboardContentKind::Text => {
+                if let Some(t) = text {
+                    write_system_clipboard_text(&t)
+                } else {
+                    Ok(())
+                }
+            }
+            ClipboardContentKind::Image => {
+                if let Some(b64) = image_base64 {
+                    write_system_clipboard_image(&b64, width, height)
+                } else {
+                    Ok(())
+                }
+            }
+        })
+        .await
+        .map_err(|e| e.to_string())?
+    }
+    #[cfg(not(desktop))]
+    {
+        use tauri_plugin_clipboard_manager::ClipboardExt;
+        let _ = (image_base64, width, height);
+        if matches!(kind, ClipboardContentKind::Text) {
+            if let Some(t) = text {
+                if let Some(app) = state.app_handle.read().await.as_ref() {
+                    app.clipboard().write_text(t).map_err(|e| e.to_string())?;
+                }
+            }
+        }
+        Ok(())
+    }
 }
 
 async fn push_clipboard_history(state: &Arc<AppState>, item: ClipboardItem) {
@@ -130,25 +204,17 @@ async fn apply_remote_clipboard(state: &Arc<AppState>, msg: ClipboardSyncMessage
     let width = msg.image_width.unwrap_or(0);
     let height = msg.image_height.unwrap_or(0);
 
-    let write_res = tokio::task::spawn_blocking(move || match kind {
-        ClipboardContentKind::Text => {
-            if let Some(t) = text_clone {
-                write_system_clipboard_text(&t)
-            } else {
-                Ok(())
-            }
-        }
-        ClipboardContentKind::Image => {
-            if let Some(b64) = img_clone {
-                write_system_clipboard_image(&b64, width, height)
-            } else {
-                Ok(())
-            }
-        }
-    })
+    let write_res = write_clipboard_async(
+        state,
+        kind,
+        text_clone,
+        img_clone,
+        width,
+        height,
+    )
     .await;
 
-    if let Ok(Err(e)) = write_res {
+    if let Err(e) = write_res {
         warn!("Failed to apply remote clipboard: {e}");
         return;
     }
@@ -176,7 +242,7 @@ pub fn start_clipboard_watcher(state: Arc<AppState>) {
         let mut last_local_hash: Option<String> = None;
 
         // Seed initial hash so we don't broadcast existing clipboard on startup
-        if let Ok(Some(initial)) = tokio::task::spawn_blocking(read_system_clipboard).await {
+        if let Some(initial) = read_clipboard_async(&state).await {
             last_local_hash = Some(match initial {
                 LocalClipData::Text(_, h) => h,
                 LocalClipData::Image { hash, .. } => hash,
@@ -186,9 +252,8 @@ pub fn start_clipboard_watcher(state: Arc<AppState>) {
         loop {
             tokio::time::sleep(Duration::from_millis(500)).await;
 
-            let data = match tokio::task::spawn_blocking(read_system_clipboard).await {
-                Ok(Some(d)) => d,
-                _ => continue,
+            let Some(data) = read_clipboard_async(&state).await else {
+                continue;
             };
 
             let hash = match &data {
@@ -432,26 +497,13 @@ pub async fn copy_clipboard_item(
         .cloned()
         .ok_or_else(|| "Clipboard item not found".to_string())?;
 
-    tokio::task::spawn_blocking(move || match item.kind {
-        ClipboardContentKind::Text => {
-            if let Some(t) = item.text {
-                write_system_clipboard_text(&t)
-            } else {
-                Ok(())
-            }
-        }
-        ClipboardContentKind::Image => {
-            if let Some(b64) = item.image_base64 {
-                write_system_clipboard_image(
-                    &b64,
-                    item.image_width.unwrap_or(0),
-                    item.image_height.unwrap_or(0),
-                )
-            } else {
-                Ok(())
-            }
-        }
-    })
+    write_clipboard_async(
+        &state,
+        item.kind,
+        item.text,
+        item.image_base64,
+        item.image_width.unwrap_or(0),
+        item.image_height.unwrap_or(0),
+    )
     .await
-    .map_err(|e| e.to_string())?
 }

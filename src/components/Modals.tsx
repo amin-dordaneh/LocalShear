@@ -23,7 +23,7 @@ export function IncomingTransferModal({
   );
   return (
     <div className="fixed inset-0 z-50 bg-[#0F172A]/50 dark:bg-[#161920]/75 flex items-center justify-center p-4">
-      <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] dark:border-[#2B303C] bg-[#FFFFFF] dark:bg-[#1F242D] p-6 space-y-4">
+      <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-[#E2E8F0] dark:border-[#2B303C] bg-[#FFFFFF] dark:bg-[#1F242D] p-5 sm:p-6 space-y-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-[#F1F5F9] dark:bg-[#2B303C] flex items-center justify-center text-[#47668A] dark:text-[#5E81AC] shrink-0">
             <Download className="w-5 h-5" />

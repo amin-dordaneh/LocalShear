@@ -4,6 +4,7 @@ pub mod discovery;
 pub mod security;
 pub mod state;
 pub mod transfer;
+#[cfg(desktop)]
 pub mod tray;
 
 use serde::{Deserialize, Serialize};
@@ -11,6 +12,8 @@ use state::{AppSettings, AppState, ChatHistoryStore, PairedDevice};
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
+#[cfg(target_os = "android")]
+use tauri::Manager;
 use tracing::error;
 
 fn resolve_config_dir() -> PathBuf {
@@ -27,7 +30,24 @@ fn load_initial_settings(config_dir: &PathBuf) -> AppSettings {
         }
     }
     let device_id = uuid::Uuid::new_v4().to_string();
-    let settings = AppSettings::default_with_id(device_id);
+    #[allow(unused_mut)]
+    let mut settings = AppSettings::default_with_id(device_id);
+
+    #[cfg(target_os = "android")]
+    {
+        let public_dl = PathBuf::from("/storage/emulated/0/Download/LocalShear");
+        if std::fs::create_dir_all(&public_dl).is_ok() {
+            settings.download_dir = public_dl;
+        } else {
+            let fallback = config_dir.join("downloads");
+            let _ = std::fs::create_dir_all(&fallback);
+            settings.download_dir = fallback;
+        }
+        if settings.device_name == "localhost" || settings.device_name == "LocalShear-Device" {
+            settings.device_name = "Android-Device".to_string();
+        }
+    }
+
     let _ = std::fs::create_dir_all(config_dir);
     if let Ok(json) = serde_json::to_string_pretty(&settings) {
         let _ = std::fs::write(path, json);
@@ -151,6 +171,7 @@ pub fn run() {
 
     let config_dir = resolve_config_dir();
     let settings = load_initial_settings(&config_dir);
+    #[cfg(desktop)]
     let initial_clip_sync = settings.clipboard_sync_enabled;
     let paired = load_paired_devices(&config_dir);
     let chat_hist = load_chat_history(&config_dir);
@@ -167,22 +188,45 @@ pub fn run() {
     }
 
     let state_for_setup = app_state.clone();
+    #[cfg(desktop)]
     let state_for_tray = app_state.clone();
 
-    tauri::Builder::default()
+    #[allow(unused_mut)]
+    let mut builder = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_notification::init())
-        .manage(app_state)
-        .on_window_event(|window, event| {
+        .plugin(tauri_plugin_clipboard_manager::init())
+        .manage(app_state);
+
+    #[cfg(desktop)]
+    {
+        builder = builder.on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                 let _ = window.hide();
                 api.prevent_close();
             }
-        })
+        });
+    }
+
+    builder
         .setup(move |app| {
+            #[cfg(desktop)]
             if let Err(e) = tray::setup_tray(app.handle(), state_for_tray, initial_clip_sync) {
                 error!("Failed to initialize system tray: {e}");
+            }
+
+            #[cfg(target_os = "android")]
+            if let Ok(app_data_dir) = app.path().app_data_dir() {
+                let settings = load_initial_settings(&app_data_dir);
+                let paired = load_paired_devices(&app_data_dir);
+                let chat_hist = load_chat_history(&app_data_dir);
+                let _ = std::fs::create_dir_all(&settings.download_dir);
+
+                *state_for_setup.config_dir.blocking_write() = app_data_dir;
+                *state_for_setup.settings.blocking_write() = settings;
+                *state_for_setup.paired_devices.blocking_write() = paired;
+                *state_for_setup.chat_history.blocking_write() = chat_hist;
             }
 
             let handle = app.handle().clone();
@@ -228,6 +272,9 @@ pub fn run() {
             transfer::clear_transfer_history,
             transfer::open_file,
             transfer::open_file_location,
+            transfer::begin_staged_upload,
+            transfer::append_staged_upload_chunk,
+            transfer::cleanup_staged_upload,
             clipboard::get_clipboard_history,
             clipboard::clear_clipboard_history,
             clipboard::copy_clipboard_item,

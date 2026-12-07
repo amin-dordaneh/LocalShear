@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Globe, Lock, MessageSquare, Pencil, Send, Users } from "lucide-react";
+import { ArrowLeft, Globe, Lock, MessageSquare, Pencil, Send, Users } from "lucide-react";
 import { formatTimestampMs, getDisplayName } from "../lib/format";
 import { ChatMessage, PairedDevice, PeerInfo } from "../types";
 
@@ -43,6 +43,7 @@ export function ChatView({
 }: ChatViewProps) {
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
+  const [mobileShowThread, setMobileShowThread] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
   const peerMap = new Map<string, ConversationPeer>();
@@ -116,9 +117,13 @@ export function ChatView({
     : null;
 
   return (
-    <div className="h-[calc(100vh-4rem)] flex rounded-2xl border border-[#E2E8F0] dark:border-[#2B303C] bg-[#FFFFFF] dark:bg-[#1F242D] overflow-hidden transition-colors duration-200">
+    <div className="h-[calc(100dvh-10rem)] md:h-[calc(100vh-4rem)] flex rounded-2xl border border-[#E2E8F0] dark:border-[#2B303C] bg-[#FFFFFF] dark:bg-[#1F242D] overflow-hidden transition-colors duration-200">
       {/* Left Pane: Conversations */}
-      <div className="w-72 shrink-0 border-r border-[#E2E8F0] dark:border-[#2B303C] flex flex-col bg-[#E6ECF2]/60 dark:bg-[#1A1D24]">
+      <div
+        className={`${
+          mobileShowThread ? "hidden md:flex" : "flex"
+        } w-full md:w-72 shrink-0 border-r border-[#E2E8F0] dark:border-[#2B303C] flex-col bg-[#E6ECF2]/60 dark:bg-[#1A1D24]`}
+      >
         <div className="p-4 border-b border-[#E2E8F0] dark:border-[#2B303C]">
           <h2 className="text-base font-bold text-[#0F172A] dark:text-[#ECEFF4] flex items-center gap-2">
             <MessageSquare className="w-4 h-4 text-[#47668A] dark:text-[#5E81AC]" />
@@ -129,7 +134,10 @@ export function ChatView({
         <div className="flex-1 overflow-y-auto p-2.5 space-y-1.5">
           {/* Pinned Public LAN Room */}
           <button
-            onClick={() => onSelectTarget("public")}
+            onClick={() => {
+              onSelectTarget("public");
+              setMobileShowThread(true);
+            }}
             className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left transition-colors cursor-pointer ${
               isPublic
                 ? "bg-[#47668A] dark:bg-[#5E81AC] text-[#FFFFFF] dark:text-[#ECEFF4]"
@@ -195,7 +203,10 @@ export function ChatView({
               return (
                 <div
                   key={peer.device_id}
-                  onClick={() => onSelectTarget(peer.device_id)}
+                  onClick={() => {
+                    onSelectTarget(peer.device_id);
+                    setMobileShowThread(true);
+                  }}
                   className={`group flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl transition-colors cursor-pointer ${
                     selected
                       ? "bg-[#FFFFFF] dark:bg-[#2B303C] text-[#0F172A] dark:text-[#ECEFF4] border border-[#E2E8F0] dark:border-[#2B303C]"
@@ -254,8 +265,19 @@ export function ChatView({
       </div>
 
       {/* Right Pane: Active Chat */}
-      <div className="flex-1 flex flex-col min-w-0">
-        <div className="px-5 py-3.5 border-b border-[#E2E8F0] dark:border-[#2B303C] flex items-center justify-between gap-3 bg-[#FFFFFF] dark:bg-[#1F242D]">
+      <div
+        className={`${
+          mobileShowThread ? "flex" : "hidden md:flex"
+        } flex-1 flex-col min-w-0`}
+      >
+        <div className="px-4 md:px-5 py-3.5 border-b border-[#E2E8F0] dark:border-[#2B303C] flex items-center gap-2.5 bg-[#FFFFFF] dark:bg-[#1F242D]">
+          <button
+            onClick={() => setMobileShowThread(false)}
+            className="md:hidden p-1.5 -ml-1 rounded-lg text-[#475569] dark:text-[#D8DEE9] hover:bg-[#F1F5F9] dark:hover:bg-[#2B303C] cursor-pointer shrink-0"
+            title="Back to conversations"
+          >
+            <ArrowLeft className="w-4 h-4" />
+          </button>
           {isPublic ? (
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-[#F1F5F9] dark:bg-[#2B303C] text-[#47668A] dark:text-[#5E81AC] flex items-center justify-center">

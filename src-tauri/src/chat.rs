@@ -7,6 +7,7 @@ use chrono::Utc;
 use futures_util::future::join_all;
 use std::sync::Arc;
 use std::time::Duration;
+#[cfg(desktop)]
 use tauri::Manager;
 use tauri_plugin_notification::NotificationExt;
 use tracing::warn;
@@ -27,6 +28,7 @@ async fn maybe_notify_chat(
     let active_room = state.active_chat_view.read().await.clone();
     let viewing_this_chat = active_room.as_deref() == Some(room_key);
 
+    #[cfg(desktop)]
     let window_hidden_or_unfocused = if let Some(win) = app.get_webview_window("main") {
         let visible = win.is_visible().unwrap_or(true);
         let minimized = win.is_minimized().unwrap_or(false);
@@ -35,6 +37,9 @@ async fn maybe_notify_chat(
     } else {
         true
     };
+
+    #[cfg(not(desktop))]
+    let window_hidden_or_unfocused = false;
 
     if window_hidden_or_unfocused || !viewing_this_chat {
         let _ = app.notification().builder().title(title).body(body).show();

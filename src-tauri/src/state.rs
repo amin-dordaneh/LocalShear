@@ -188,7 +188,7 @@ pub struct ChatHistoryStore {
 
 pub struct AppState {
     pub app_handle: RwLock<Option<AppHandle>>,
-    pub config_dir: PathBuf,
+    pub config_dir: RwLock<PathBuf>,
     pub settings: RwLock<AppSettings>,
     pub peers: RwLock<HashMap<String, PeerInfo>>,
     pub paired_devices: RwLock<HashMap<String, PairedDevice>>,
@@ -214,7 +214,7 @@ impl AppState {
         let port = settings.port;
         Arc::new(Self {
             app_handle: RwLock::new(None),
-            config_dir,
+            config_dir: RwLock::new(config_dir),
             settings: RwLock::new(settings),
             peers: RwLock::new(HashMap::new()),
             paired_devices: RwLock::new(HashMap::new()),
@@ -242,25 +242,26 @@ impl AppState {
         }
     }
 
-    pub fn settings_path(&self) -> PathBuf {
-        self.config_dir.join("settings.json")
+    pub async fn settings_path(&self) -> PathBuf {
+        self.config_dir.read().await.join("settings.json")
     }
 
-    pub fn paired_path(&self) -> PathBuf {
-        self.config_dir.join("paired_devices.json")
+    pub async fn paired_path(&self) -> PathBuf {
+        self.config_dir.read().await.join("paired_devices.json")
     }
 
-    pub fn chat_history_path(&self) -> PathBuf {
-        self.config_dir.join("chat_history.json")
+    pub async fn chat_history_path(&self) -> PathBuf {
+        self.config_dir.read().await.join("chat_history.json")
     }
 
     pub async fn save_chat_history(&self) -> Result<(), String> {
         let store = self.chat_history.read().await.clone();
         let json = serde_json::to_string_pretty(&store).map_err(|e| e.to_string())?;
-        tokio::fs::create_dir_all(&self.config_dir)
+        let dir = self.config_dir.read().await.clone();
+        tokio::fs::create_dir_all(&dir)
             .await
             .map_err(|e| e.to_string())?;
-        tokio::fs::write(self.chat_history_path(), json)
+        tokio::fs::write(self.chat_history_path().await, json)
             .await
             .map_err(|e| e.to_string())
     }
@@ -268,10 +269,11 @@ impl AppState {
     pub async fn save_settings(&self) -> Result<(), String> {
         let settings = self.settings.read().await.clone();
         let json = serde_json::to_string_pretty(&settings).map_err(|e| e.to_string())?;
-        tokio::fs::create_dir_all(&self.config_dir)
+        let dir = self.config_dir.read().await.clone();
+        tokio::fs::create_dir_all(&dir)
             .await
             .map_err(|e| e.to_string())?;
-        tokio::fs::write(self.settings_path(), json)
+        tokio::fs::write(self.settings_path().await, json)
             .await
             .map_err(|e| e.to_string())
     }
@@ -279,10 +281,11 @@ impl AppState {
     pub async fn save_paired(&self) -> Result<(), String> {
         let paired = self.paired_devices.read().await.clone();
         let json = serde_json::to_string_pretty(&paired).map_err(|e| e.to_string())?;
-        tokio::fs::create_dir_all(&self.config_dir)
+        let dir = self.config_dir.read().await.clone();
+        tokio::fs::create_dir_all(&dir)
             .await
             .map_err(|e| e.to_string())?;
-        tokio::fs::write(self.paired_path(), json)
+        tokio::fs::write(self.paired_path().await, json)
             .await
             .map_err(|e| e.to_string())
     }

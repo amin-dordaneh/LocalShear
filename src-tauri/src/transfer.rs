@@ -17,6 +17,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tauri::ipc::Channel;
+#[cfg(desktop)]
 use tauri::Manager;
 use tauri_plugin_notification::NotificationExt;
 use tokio::io::{AsyncWriteExt, BufWriter};
@@ -147,26 +148,43 @@ pub async fn handle_transfer_request(
     state.emit_event("incoming-transfer-request", prompt.clone()).await;
 
     if let Some(app) = state.app_handle.read().await.as_ref() {
-        if let Some(win) = app.get_webview_window("main") {
-            let visible = win.is_visible().unwrap_or(true);
-            let minimized = win.is_minimized().unwrap_or(false);
-            let focused = win.is_focused().unwrap_or(true);
-            if !visible || minimized || !focused {
-                let _ = app
-                    .notification()
-                    .builder()
-                    .title("Incoming File Request")
-                    .body(format!(
-                        "{} wants to send {} ({})",
-                        sender_display,
-                        payload.file_name,
-                        format_bytes_human(payload.file_size)
-                    ))
-                    .show();
-                let _ = win.show();
-                let _ = win.unminimize();
-                let _ = win.set_focus();
+        #[cfg(desktop)]
+        {
+            if let Some(win) = app.get_webview_window("main") {
+                let visible = win.is_visible().unwrap_or(true);
+                let minimized = win.is_minimized().unwrap_or(false);
+                let focused = win.is_focused().unwrap_or(true);
+                if !visible || minimized || !focused {
+                    let _ = app
+                        .notification()
+                        .builder()
+                        .title("Incoming File Request")
+                        .body(format!(
+                            "{} wants to send {} ({})",
+                            sender_display,
+                            payload.file_name,
+                            format_bytes_human(payload.file_size)
+                        ))
+                        .show();
+                    let _ = win.show();
+                    let _ = win.unminimize();
+                    let _ = win.set_focus();
+                }
             }
+        }
+        #[cfg(not(desktop))]
+        {
+            let _ = app
+                .notification()
+                .builder()
+                .title("Incoming File Request")
+                .body(format!(
+                    "{} wants to send {} ({})",
+                    sender_display,
+                    payload.file_name,
+                    format_bytes_human(payload.file_size)
+                ))
+                .show();
         }
     }
 
@@ -900,6 +918,12 @@ pub async fn open_file(path: String) -> Result<(), String> {
             .map_err(|e| format!("Failed to open file: {e}"))?;
     }
 
+    #[cfg(target_os = "android")]
+    {
+        return Err(format!("Saved on device at: {path}"));
+    }
+
+    #[allow(unreachable_code)]
     Ok(())
 }
 
@@ -937,5 +961,60 @@ pub async fn open_file_location(path: String) -> Result<(), String> {
             .map_err(|e| format!("Failed to open folder: {e}"))?;
     }
 
+    #[cfg(target_os = "android")]
+    {
+        return Err(format!("Saved on device at: {path}"));
+    }
+
+    #[allow(unreachable_code)]
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn begin_staged_upload(
+    state: tauri::State<'_, Arc<AppState>>,
+    file_name: String,
+) -> Result<String, String> {
+    let base_dir = state.config_dir.read().await.join("upload_tmp");
+    tokio::fs::create_dir_all(&base_dir)
+        .await
+        .map_err(|e| format!("Failed to create staging dir: {e}"))?;
+    let safe_name = sanitize_filename(&file_name);
+    let staged_dir = base_dir.join(uuid::Uuid::new_v4().to_string());
+    tokio::fs::create_dir_all(&staged_dir)
+        .await
+        .map_err(|e| format!("Failed to create staged dir: {e}"))?;
+    let staged_path = staged_dir.join(safe_name);
+    tokio::fs::File::create(&staged_path)
+        .await
+        .map_err(|e| format!("Failed to create staged file: {e}"))?;
+    Ok(staged_path.to_string_lossy().to_string())
+}
+
+#[tauri::command]
+pub async fn append_staged_upload_chunk(
+    staged_path: String,
+    chunk: Vec<u8>,
+) -> Result<(), String> {
+    use tokio::io::AsyncWriteExt;
+    let mut file = tokio::fs::OpenOptions::new()
+        .append(true)
+        .open(&staged_path)
+        .await
+        .map_err(|e| format!("Failed to open staged file: {e}"))?;
+    file.write_all(&chunk)
+        .await
+        .map_err(|e| format!("Failed to write staged chunk: {e}"))?;
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn cleanup_staged_upload(staged_path: String) -> Result<(), String> {
+    let p = PathBuf::from(&staged_path);
+    if let Some(parent) = p.parent() {
+        let _ = tokio::fs::remove_dir_all(parent).await;
+    } else {
+        let _ = tokio::fs::remove_file(p).await;
+    }
     Ok(())
 }
